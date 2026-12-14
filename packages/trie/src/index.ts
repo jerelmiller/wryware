@@ -104,21 +104,13 @@ export class Trie<Data> {
       const child = map && map.get(head);
 
       if (child && child.pruneArray(rest)) {
-        if (
-          !child.data &&
-          !child.weak &&
-          !(child.strong && child.strong.size)
-        ) {
+        if (child.isEmpty()) {
           map.delete(head);
         }
         return true;
       }
     } else {
-      if (
-        !hasOwnProperty.call(this, "data") &&
-        !this.weak &&
-        !(this.strong && this.strong.size)
-      ) {
+      if (this.isEmpty()) {
         return false;
       }
 
