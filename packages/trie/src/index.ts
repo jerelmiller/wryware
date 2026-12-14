@@ -86,41 +86,42 @@ export class Trie<Data> {
     return data;
   }
 
-  public prune<T extends any[]>(...array: T): boolean;
-  public prune(): boolean {
+  public prune<T extends any[]>(...array: T): Trie<Data> | undefined;
+  public prune(): Trie<Data> | undefined {
     return this.pruneArray(arguments);
   }
 
-  public pruneArray<T extends IArguments | any[]>(array: T): boolean {
+  public pruneArray<T extends IArguments | any[]>(array: T): Trie<Data> | undefined {
+    let trie: Trie<Data> | undefined;
+
     if (array.length) {
       const head = array[0];
       const rest = slice.call(array, 1);
       const map = this.mapFor(head, false);
-
-      if (!rest.length) {
-        return map ? map.delete(head) : false;
-      }
-
       const child = map && map.get(head);
 
-      if (child && child.pruneArray(rest)) {
-        if (child.isEmpty()) {
-          map.delete(head);
-        }
-        return true;
+      if (!child) return;
+
+      if (!rest.length) {
+        map.delete(head);
+        return child;
+      }
+
+      trie = child.pruneArray(rest);
+
+      if (child.isEmpty()) {
+        map.delete(head);
       }
     } else {
-      if (this.isEmpty()) {
-        return false;
-      }
+      if (this.isEmpty()) return;
 
       delete this.weak;
       delete this.strong;
       delete this.data;
-      return true;
+      trie = this;
     }
 
-    return false;
+    return trie;
   }
 
   private getChildTrie(key: any) {

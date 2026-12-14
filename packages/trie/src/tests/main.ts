@@ -196,9 +196,10 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       trie.lookup(1, 3);
 
-      assert.equal(trie.prune(1), true);
-      assert.equal(trie.peek(1, 2), undefined);
-      assert.equal(trie.peek(1, 3), undefined);
+      const expected = getTrieAtPath(trie, 1);
+      assert.strictEqual(trie.prune(1), expected);
+      assert.strictEqual(trie.peek(1, 2), undefined);
+      assert.strictEqual(trie.peek(1, 3), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
 
@@ -208,9 +209,10 @@ describe("Trie", function () {
       trie.lookup(1, 2, "x");
       trie.lookup(1, 2, "y");
 
-      assert.equal(trie.prune(1, 2), true);
-      assert.equal(trie.peek(1, 2, "x"), undefined);
-      assert.equal(trie.peek(1, 2, "y"), undefined);
+      const expected = getTrieAtPath(trie, 1, 2);
+      assert.strictEqual(trie.prune(1, 2), expected);
+      assert.strictEqual(trie.peek(1, 2, "x"), undefined);
+      assert.strictEqual(trie.peek(1, 2, "y"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
     });
 
@@ -221,10 +223,61 @@ describe("Trie", function () {
       trie.lookup(1, key, "x");
       trie.lookup(1, key, "y");
 
-      assert.equal(trie.prune(1, key), true);
-      assert.equal(trie.peek(1, key, "x"), undefined);
-      assert.equal(trie.peek(1, key, "y"), undefined);
+      const expected = getTrieAtPath(trie, 1, key);
+      assert.strictEqual(trie.prune(1, key), expected);
+      assert.strictEqual(trie.peek(1, key, "x"), undefined);
+      assert.strictEqual(trie.peek(1, key, "y"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, key), false);
+    });
+
+    it("will return the pruned subtree", () => {
+      const trie = new Trie(true, (args) => args);
+
+      const data1 = trie.lookup(1);
+      const data12 = trie.lookup(1, 2);
+      const data13x = trie.lookup(1, 3, "x");
+
+      const expected = getTrieAtPath(trie, 1);
+      const pruned = trie.prune(1)!;
+      assert.strictEqual(pruned, expected);
+      assert.strictEqual(pruned.peek(), data1);
+      assert.strictEqual(pruned.peek(2), data12);
+      assert.strictEqual(pruned.peek(3, "x"), data13x);
+    });
+
+    it("will return the pruned subtree with weak keys", () => {
+      const trie = new Trie(true, (args) => args);
+      const key = {};
+
+      const dataX = trie.lookup(1, key, "x");
+      const dataY = trie.lookup(1, key, "y");
+
+      const expected = getTrieAtPath(trie, 1, key);
+      const pruned = trie.prune(1, key)!;
+      assert.strictEqual(pruned, expected);
+      assert.strictEqual(pruned.peek("x"), dataX);
+      assert.strictEqual(pruned.peek("y"), dataY);
+    });
+
+    it("will detach the pruned subtree from the trie", () => {
+      const trie = new Trie(true, (args) => args);
+
+      const data = trie.lookup(1, 2);
+      const expected = getTrieAtPath(trie, 1);
+      const pruned = trie.prune(1)!;
+      assert.strictEqual(pruned, expected);
+
+      // Looking up the same path in the trie creates a new node...
+      const newData = trie.lookup(1, 2);
+      assert.notStrictEqual(newData, data);
+      // ...without affecting the pruned subtree...
+      assert.strictEqual(pruned.peek(2), data);
+
+      // ...and changes to the pruned subtree don't show up in the trie.
+      pruned.lookup(3);
+      assert.strictEqual(trie.peek(1, 3), undefined);
+      pruned.remove(2);
+      assert.strictEqual(trie.peek(1, 2), newData);
     });
 
     it("will not remove other parents that share a child", () => {
@@ -234,8 +287,9 @@ describe("Trie", function () {
       trie.lookup(1, key, "x");
       const data = trie.lookup(2, key, "y");
 
-      assert.equal(trie.prune(1, key), true);
-      assert.equal(trie.peek(1, key, "x"), undefined);
+      const expected = getTrieAtPath(trie, 1, key);
+      assert.strictEqual(trie.prune(1, key), expected);
+      assert.strictEqual(trie.peek(1, key, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, key), false);
       assert.strictEqual(trie.peek(2, key, "y"), data);
     });
@@ -246,8 +300,9 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       const data = trie.lookup(1, 3);
 
-      assert.equal(trie.prune(1, 2), true);
-      assert.equal(trie.peek(1, 2), undefined);
+      const expected = getTrieAtPath(trie, 1, 2);
+      assert.strictEqual(trie.prune(1, 2), expected);
+      assert.strictEqual(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.strictEqual(trie.peek(1, 3), data);
     });
@@ -258,20 +313,21 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       const data = trie.lookup(1);
 
-      assert.equal(trie.prune(1, 2), true);
-      assert.equal(trie.peek(1, 2), undefined);
+      const expected = getTrieAtPath(trie, 1, 2);
+      assert.strictEqual(trie.prune(1, 2), expected);
+      assert.strictEqual(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.strictEqual(trie.peek(1), data);
     });
 
-    it("will return false when path does not contain a value", () => {
+    it("will return undefined when the path does not exist", () => {
       const trie = new Trie(true, (args) => args);
 
       trie.lookup(1, 2);
 
-      assert.equal(trie.prune(1, 2, 3), false);
-      assert.equal(trie.prune(1, 3), false);
-      assert.equal(trie.prune(2, 3), false);
+      assert.strictEqual(trie.prune(1, 2, 3), undefined);
+      assert.strictEqual(trie.prune(1, 3), undefined);
+      assert.strictEqual(trie.prune(2, 3), undefined);
     });
 
     it("will not modify existing paths when the path does not exist", () => {
@@ -279,8 +335,8 @@ describe("Trie", function () {
 
       const data = trie.lookup(1, 2);
 
-      assert.equal(trie.prune(1, 2, 3), false);
-      assert.equal(trie.prune(1, 3), false);
+      assert.strictEqual(trie.prune(1, 2, 3), undefined);
+      assert.strictEqual(trie.prune(1, 3), undefined);
       assert.strictEqual(trie.peek(1, 2), data);
       assert.equal(pathExistsInTrie(trie, 1, 2), true);
     });
@@ -291,19 +347,22 @@ describe("Trie", function () {
       trie.lookup(1);
       trie.lookup(1, 2);
 
-      assert.equal(trie.prune(1), true);
-      assert.equal(trie.peek(1), undefined);
-      assert.equal(trie.peek(1, 2), undefined);
+      const expected = getTrieAtPath(trie, 1);
+      assert.strictEqual(trie.prune(1), expected);
+      assert.strictEqual(trie.peek(1), undefined);
+      assert.strictEqual(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
 
     it("will remove leaf nodes", () => {
       const trie = new Trie(true, (args) => args);
 
-      trie.lookup(1, 2, "x");
-
-      assert.equal(trie.prune(1, 2, "x"), true);
-      assert.equal(trie.peek(1, 2, "x"), undefined);
+      const data = trie.lookup(1, 2, "x");
+      const expected = getTrieAtPath(trie, 1, 2, "x");
+      const pruned = trie.prune(1, 2, "x")!;
+      assert.strictEqual(pruned, expected);
+      assert.strictEqual(pruned.peek(), data);
+      assert.strictEqual(trie.peek(1, 2, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
 
@@ -313,7 +372,8 @@ describe("Trie", function () {
       trie.lookup(1, 2, "x");
       trie.lookup(1, 2, "y");
 
-      assert.equal(trie.prune(1, 2), true);
+      const expected = getTrieAtPath(trie, 1, 2);
+      assert.strictEqual(trie.prune(1, 2), expected);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
@@ -324,34 +384,36 @@ describe("Trie", function () {
 
       trie.lookup(1, obj, "x");
 
-      assert.equal(trie.prune(1, obj), true);
-      assert.equal(trie.peek(1, obj, "x"), undefined);
+      const expected = getTrieAtPath(trie, 1, obj);
+      assert.strictEqual(trie.prune(1, obj), expected);
+      assert.strictEqual(trie.peek(1, obj, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, obj), false);
       // A WeakMap's size can't be checked, so the parent is kept, matching
       // the behavior of `remove`.
       assert.equal(pathExistsInTrie(trie, 1), true);
     });
 
-    it("will return false when removing the same path twice", () => {
+    it("will return undefined when pruning the same path twice", () => {
       const trie = new Trie(true, (args) => args);
 
       trie.lookup(1, 2);
 
-      assert.equal(trie.prune(1), true);
-      assert.equal(trie.prune(1), false);
+      const expected = getTrieAtPath(trie, 1);
+      assert.strictEqual(trie.prune(1), expected);
+      assert.strictEqual(trie.prune(1), undefined);
     });
 
     it("will not create anything when the path does not exist", () => {
       const trie = new Trie(true, (args) => args);
 
-      assert.equal(trie.prune(1, 2), false);
-      assert.equal(trie.prune({}, 2), false);
-      assert.equal(trie["weak"], undefined);
-      assert.equal(trie["strong"], undefined);
-      assert.equal(trie["data"], undefined);
+      assert.strictEqual(trie.prune(1, 2), undefined);
+      assert.strictEqual(trie.prune({}, 2), undefined);
+      assert.strictEqual(trie["weak"], undefined);
+      assert.strictEqual(trie["strong"], undefined);
+      assert.strictEqual(trie["data"], undefined);
     });
 
-    it("will create fresh data on lookup after removal", () => {
+    it("will create fresh data on lookup after pruning", () => {
       let calls = 0;
       const trie = new Trie(true, (args) => {
         calls++;
@@ -361,7 +423,8 @@ describe("Trie", function () {
       const data = trie.lookup(1, 2);
       assert.equal(calls, 1);
 
-      assert.equal(trie.prune(1), true);
+      const expected = getTrieAtPath(trie, 1);
+      assert.strictEqual(trie.prune(1), expected);
 
       const newData = trie.lookup(1, 2);
       assert.equal(calls, 2);
@@ -377,40 +440,47 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       trie.lookup(obj, "x");
 
-      assert.equal(trie.prune(), true);
-      assert.equal(trie.peek(), undefined);
-      assert.equal(trie.peek(1, 2), undefined);
-      assert.equal(trie.peek(obj, "x"), undefined);
+      const pruned = trie.prune();
+      assert.strictEqual(pruned, trie);
+      assert.strictEqual(trie.peek(), undefined);
+      assert.strictEqual(trie.peek(1, 2), undefined);
+      assert.strictEqual(trie.peek(obj, "x"), undefined);
     });
 
-    it("will return false when called with no arguments on an empty trie", () => {
+    it("will return undefined when called with no arguments on an empty trie", () => {
       const trie = new Trie(true, (args) => args);
 
-      assert.equal(trie.prune(), false);
+      assert.strictEqual(trie.prune(), undefined);
     });
 
-    it("removeAtArray works with arrays", () => {
+    it("pruneArray works with arrays", () => {
       const trie = new Trie(true, (args) => args);
 
-      trie.lookup(1, 2, "x");
+      const dataX = trie.lookup(1, 2, "x");
       const data = trie.lookup(1, 3);
 
-      assert.equal(trie.pruneArray([1, 2]), true);
-      assert.equal(trie.peek(1, 2, "x"), undefined);
+      const expected = getTrieAtPath(trie, ...[1, 2]);
+      const pruned = trie.pruneArray([1, 2])!;
+      assert.strictEqual(pruned, expected);
+      assert.strictEqual(pruned.peek("x"), dataX);
+      assert.strictEqual(trie.peek(1, 2, "x"), undefined);
       assert.strictEqual(trie.peek(1, 3), data);
-      assert.equal(trie.pruneArray([1, 2]), false);
+      assert.strictEqual(trie.pruneArray([1, 2]), undefined);
     });
 
     it("will remove subtrees keyed by objects when WeakMap is disabled", () => {
       const trie = new Trie(false, (args) => args);
       const obj = {};
 
-      trie.lookup(1, obj, "x");
+      const dataX = trie.lookup(1, obj, "x");
       const data = trie.lookup(1, 2);
 
-      assert.equal(trie.prune(1, obj), true);
-      assert.equal(trie.peek(1, obj, "x"), undefined);
-      assert.equal((trie as any).strong.get(1).strong.has(obj), false);
+      const expected = getTrieAtPath(trie, 1, obj);
+      const pruned = trie.prune(1, obj)!;
+      assert.strictEqual(pruned, expected);
+      assert.strictEqual(pruned.peek("x"), dataX);
+      assert.strictEqual(trie.peek(1, obj, "x"), undefined);
+      assert.strictEqual((trie as any).strong.get(1).strong.has(obj), false);
       assert.strictEqual(trie.peek(1, 2), data);
     });
 
@@ -418,33 +488,46 @@ describe("Trie", function () {
       const trie = new Trie(true, (args) => args);
       const fn = () => {};
 
-      trie.lookup(null, "x");
-      trie.lookup(undefined, "x");
-      trie.lookup(fn, "x");
+      const dataNull = trie.lookup(null, "x");
+      const dataUndefined = trie.lookup(undefined, "x");
+      const dataFn = trie.lookup(fn, "x");
 
-      assert.equal(trie.prune(null), true);
-      assert.equal(trie.peek(null, "x"), undefined);
-      assert.notStrictEqual(trie.peek(undefined, "x"), undefined);
+      const expectedNull = getTrieAtPath(trie, null);
+      const prunedNull = trie.prune(null)!;
+      assert.strictEqual(prunedNull, expectedNull);
+      assert.strictEqual(prunedNull.peek("x"), dataNull);
+      assert.strictEqual(trie.peek(null, "x"), undefined);
+      assert.strictEqual(trie.peek(undefined, "x"), dataUndefined);
 
-      assert.equal(trie.prune(undefined), true);
-      assert.equal(trie.peek(undefined, "x"), undefined);
+      const expectedUndefined = getTrieAtPath(trie, undefined);
+      const prunedUndefined = trie.prune(undefined)!;
+      assert.strictEqual(prunedUndefined, expectedUndefined);
+      assert.strictEqual(prunedUndefined.peek("x"), dataUndefined);
+      assert.strictEqual(trie.peek(undefined, "x"), undefined);
 
-      assert.equal(trie.prune(fn), true);
-      assert.equal(trie.peek(fn, "x"), undefined);
+      const expectedFn = getTrieAtPath(trie, fn);
+      const prunedFn = trie.prune(fn)!;
+      assert.strictEqual(prunedFn, expectedFn);
+      assert.strictEqual(prunedFn.peek("x"), dataFn);
+      assert.strictEqual(trie.peek(fn, "x"), undefined);
     });
   });
 
-  function pathExistsInTrie(trie: Trie<unknown>, ...path: any[]) {
-    return (
-      path.reduce((node: Trie<unknown> | undefined, key: any) => {
-        const map: Trie<unknown>["weak" | "strong"] =
-          // not the full  implementation but enough for a test
-          trie["weakness"] && typeof key === "object"
-            ? node?.["weak"]
-            : node?.["strong"];
+  function getTrieAtPath<Data>(
+    trie: Trie<Data>,
+    ...path: any[]
+  ): Trie<Data> | undefined {
+    return path.reduce((node: Trie<Data> | undefined, key: any) => {
+      if (!node) return undefined;
+      const isObjRef =
+        (typeof key === "object" && key !== null) || typeof key === "function";
+      const map: Trie<Data>["weak" | "strong"] =
+        node["weakness"] && isObjRef ? node["weak"] : node["strong"];
+      return map?.get(key);
+    }, trie);
+  }
 
-        return map?.get(key);
-      }, trie) !== undefined
-    );
+  function pathExistsInTrie(trie: Trie<unknown>, ...path: any[]) {
+    return getTrieAtPath(trie, ...path) !== undefined;
   }
 });
