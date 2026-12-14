@@ -23,6 +23,14 @@ export class Trie<Data> {
     private makeData: (array: any[]) => Data = defaultMakeData,
   ) {}
 
+  public isEmpty() {
+    return (
+      !hasOwnProperty.call(this, "data") &&
+      !this.weak &&
+      !(this.strong && this.strong.size)
+    );
+  }
+
   public lookup<T extends any[]>(...array: T): Data;
   public lookup(): Data {
     return this.lookupArray(arguments);
