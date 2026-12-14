@@ -78,12 +78,12 @@ export class Trie<Data> {
     return data;
   }
 
-  public removeAt<T extends any[]>(...array: T): boolean;
-  public removeAt(): boolean {
-    return this.removeAtArray(arguments);
+  public prune<T extends any[]>(...array: T): boolean;
+  public prune(): boolean {
+    return this.pruneArray(arguments);
   }
 
-  public removeAtArray<T extends IArguments | any[]>(array: T): boolean {
+  public pruneArray<T extends IArguments | any[]>(array: T): boolean {
     if (array.length) {
       const head = array[0];
       const rest = slice.call(array, 1);
@@ -95,7 +95,7 @@ export class Trie<Data> {
 
       const child = map && map.get(head);
 
-      if (child && child.removeAtArray(rest)) {
+      if (child && child.pruneArray(rest)) {
         if (
           !child.data &&
           !child.weak &&

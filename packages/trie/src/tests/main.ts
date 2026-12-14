@@ -196,7 +196,7 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       trie.lookup(1, 3);
 
-      assert.equal(trie.removeAt(1), true);
+      assert.equal(trie.prune(1), true);
       assert.equal(trie.peek(1, 2), undefined);
       assert.equal(trie.peek(1, 3), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
@@ -208,7 +208,7 @@ describe("Trie", function () {
       trie.lookup(1, 2, "x");
       trie.lookup(1, 2, "y");
 
-      assert.equal(trie.removeAt(1, 2), true);
+      assert.equal(trie.prune(1, 2), true);
       assert.equal(trie.peek(1, 2, "x"), undefined);
       assert.equal(trie.peek(1, 2, "y"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
@@ -221,7 +221,7 @@ describe("Trie", function () {
       trie.lookup(1, key, "x");
       trie.lookup(1, key, "y");
 
-      assert.equal(trie.removeAt(1, key), true);
+      assert.equal(trie.prune(1, key), true);
       assert.equal(trie.peek(1, key, "x"), undefined);
       assert.equal(trie.peek(1, key, "y"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, key), false);
@@ -234,7 +234,7 @@ describe("Trie", function () {
       trie.lookup(1, key, "x");
       const data = trie.lookup(2, key, "y");
 
-      assert.equal(trie.removeAt(1, key), true);
+      assert.equal(trie.prune(1, key), true);
       assert.equal(trie.peek(1, key, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, key), false);
       assert.strictEqual(trie.peek(2, key, "y"), data);
@@ -246,7 +246,7 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       const data = trie.lookup(1, 3);
 
-      assert.equal(trie.removeAt(1, 2), true);
+      assert.equal(trie.prune(1, 2), true);
       assert.equal(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.strictEqual(trie.peek(1, 3), data);
@@ -258,7 +258,7 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       const data = trie.lookup(1);
 
-      assert.equal(trie.removeAt(1, 2), true);
+      assert.equal(trie.prune(1, 2), true);
       assert.equal(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.strictEqual(trie.peek(1), data);
@@ -269,9 +269,9 @@ describe("Trie", function () {
 
       trie.lookup(1, 2);
 
-      assert.equal(trie.removeAt(1, 2, 3), false);
-      assert.equal(trie.removeAt(1, 3), false);
-      assert.equal(trie.removeAt(2, 3), false);
+      assert.equal(trie.prune(1, 2, 3), false);
+      assert.equal(trie.prune(1, 3), false);
+      assert.equal(trie.prune(2, 3), false);
     });
 
     it("will not modify existing paths when the path does not exist", () => {
@@ -279,8 +279,8 @@ describe("Trie", function () {
 
       const data = trie.lookup(1, 2);
 
-      assert.equal(trie.removeAt(1, 2, 3), false);
-      assert.equal(trie.removeAt(1, 3), false);
+      assert.equal(trie.prune(1, 2, 3), false);
+      assert.equal(trie.prune(1, 3), false);
       assert.strictEqual(trie.peek(1, 2), data);
       assert.equal(pathExistsInTrie(trie, 1, 2), true);
     });
@@ -291,7 +291,7 @@ describe("Trie", function () {
       trie.lookup(1);
       trie.lookup(1, 2);
 
-      assert.equal(trie.removeAt(1), true);
+      assert.equal(trie.prune(1), true);
       assert.equal(trie.peek(1), undefined);
       assert.equal(trie.peek(1, 2), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
@@ -302,7 +302,7 @@ describe("Trie", function () {
 
       trie.lookup(1, 2, "x");
 
-      assert.equal(trie.removeAt(1, 2, "x"), true);
+      assert.equal(trie.prune(1, 2, "x"), true);
       assert.equal(trie.peek(1, 2, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
@@ -313,7 +313,7 @@ describe("Trie", function () {
       trie.lookup(1, 2, "x");
       trie.lookup(1, 2, "y");
 
-      assert.equal(trie.removeAt(1, 2), true);
+      assert.equal(trie.prune(1, 2), true);
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
       assert.equal(pathExistsInTrie(trie, 1), false);
     });
@@ -324,7 +324,7 @@ describe("Trie", function () {
 
       trie.lookup(1, obj, "x");
 
-      assert.equal(trie.removeAt(1, obj), true);
+      assert.equal(trie.prune(1, obj), true);
       assert.equal(trie.peek(1, obj, "x"), undefined);
       assert.equal(pathExistsInTrie(trie, 1, obj), false);
       // A WeakMap's size can't be checked, so the parent is kept, matching
@@ -337,15 +337,15 @@ describe("Trie", function () {
 
       trie.lookup(1, 2);
 
-      assert.equal(trie.removeAt(1), true);
-      assert.equal(trie.removeAt(1), false);
+      assert.equal(trie.prune(1), true);
+      assert.equal(trie.prune(1), false);
     });
 
     it("will not create anything when the path does not exist", () => {
       const trie = new Trie(true, (args) => args);
 
-      assert.equal(trie.removeAt(1, 2), false);
-      assert.equal(trie.removeAt({}, 2), false);
+      assert.equal(trie.prune(1, 2), false);
+      assert.equal(trie.prune({}, 2), false);
       assert.equal(trie["weak"], undefined);
       assert.equal(trie["strong"], undefined);
       assert.equal(trie["data"], undefined);
@@ -361,7 +361,7 @@ describe("Trie", function () {
       const data = trie.lookup(1, 2);
       assert.equal(calls, 1);
 
-      assert.equal(trie.removeAt(1), true);
+      assert.equal(trie.prune(1), true);
 
       const newData = trie.lookup(1, 2);
       assert.equal(calls, 2);
@@ -377,7 +377,7 @@ describe("Trie", function () {
       trie.lookup(1, 2);
       trie.lookup(obj, "x");
 
-      assert.equal(trie.removeAt(), true);
+      assert.equal(trie.prune(), true);
       assert.equal(trie.peek(), undefined);
       assert.equal(trie.peek(1, 2), undefined);
       assert.equal(trie.peek(obj, "x"), undefined);
@@ -386,7 +386,7 @@ describe("Trie", function () {
     it("will return false when called with no arguments on an empty trie", () => {
       const trie = new Trie(true, (args) => args);
 
-      assert.equal(trie.removeAt(), false);
+      assert.equal(trie.prune(), false);
     });
 
     it("removeAtArray works with arrays", () => {
@@ -395,10 +395,10 @@ describe("Trie", function () {
       trie.lookup(1, 2, "x");
       const data = trie.lookup(1, 3);
 
-      assert.equal(trie.removeAtArray([1, 2]), true);
+      assert.equal(trie.pruneArray([1, 2]), true);
       assert.equal(trie.peek(1, 2, "x"), undefined);
       assert.strictEqual(trie.peek(1, 3), data);
-      assert.equal(trie.removeAtArray([1, 2]), false);
+      assert.equal(trie.pruneArray([1, 2]), false);
     });
 
     it("will remove subtrees keyed by objects when WeakMap is disabled", () => {
@@ -408,7 +408,7 @@ describe("Trie", function () {
       trie.lookup(1, obj, "x");
       const data = trie.lookup(1, 2);
 
-      assert.equal(trie.removeAt(1, obj), true);
+      assert.equal(trie.prune(1, obj), true);
       assert.equal(trie.peek(1, obj, "x"), undefined);
       assert.equal((trie as any).strong.get(1).strong.has(obj), false);
       assert.strictEqual(trie.peek(1, 2), data);
@@ -422,14 +422,14 @@ describe("Trie", function () {
       trie.lookup(undefined, "x");
       trie.lookup(fn, "x");
 
-      assert.equal(trie.removeAt(null), true);
+      assert.equal(trie.prune(null), true);
       assert.equal(trie.peek(null, "x"), undefined);
       assert.notStrictEqual(trie.peek(undefined, "x"), undefined);
 
-      assert.equal(trie.removeAt(undefined), true);
+      assert.equal(trie.prune(undefined), true);
       assert.equal(trie.peek(undefined, "x"), undefined);
 
-      assert.equal(trie.removeAt(fn), true);
+      assert.equal(trie.prune(fn), true);
       assert.equal(trie.peek(fn, "x"), undefined);
     });
   });
