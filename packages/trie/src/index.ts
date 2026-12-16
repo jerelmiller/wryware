@@ -86,9 +86,8 @@ export class Trie<Data> {
     return data;
   }
 
-  public prune<T extends any[]>(...array: T): Trie<Data> | undefined;
-  public prune(): Trie<Data> | undefined {
-    return this.pruneArray(arguments);
+  public prune<T extends any[]>(...array: T): Trie<Data> | undefined {
+    return this.pruneArray(array);
   }
 
   public pruneArray<T extends IArguments | any[]>(array: T): Trie<Data> | undefined {
