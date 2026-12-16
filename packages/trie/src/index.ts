@@ -74,7 +74,7 @@ export class Trie<Data> {
       const child = map && map.get(head);
       if (child) {
         data = child.removeArray(slice.call(array, 1));
-        if (!child.data && !child.weak && !(child.strong && child.strong.size)) {
+        if (child.isEmpty()) {
           map.delete(head);
         }
       }
