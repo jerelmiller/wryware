@@ -442,25 +442,26 @@ describe("Trie", function () {
       assert.deepStrictEqual(newData, [1, 2]);
     });
 
-    it("will remove the entire trie when called with no arguments", () => {
+    it("will not remove anything when called with no arguments", () => {
       const trie = new Trie(true, (args) => args);
       const obj = {};
 
-      trie.lookup();
-      trie.lookup(1, 2);
-      trie.lookup(obj, "x");
+      const data = trie.lookup();
+      const data12 = trie.lookup(1, 2);
+      const dataObj = trie.lookup(obj, "x");
 
-      const pruned = trie.prune();
-      assert.strictEqual(pruned, trie);
-      assert.strictEqual(trie.peek(), undefined);
-      assert.strictEqual(trie.peek(1, 2), undefined);
-      assert.strictEqual(trie.peek(obj, "x"), undefined);
+      assert.strictEqual(trie.prune(), undefined);
+      assert.strictEqual(trie.pruneArray([]), undefined);
+      assert.strictEqual(trie.peek(), data);
+      assert.strictEqual(trie.peek(1, 2), data12);
+      assert.strictEqual(trie.peek(obj, "x"), dataObj);
     });
 
     it("will return undefined when called with no arguments on an empty trie", () => {
       const trie = new Trie(true, (args) => args);
 
       assert.strictEqual(trie.prune(), undefined);
+      assert.strictEqual(trie.pruneArray([]), undefined);
     });
 
     it("pruneArray works with arrays", () => {

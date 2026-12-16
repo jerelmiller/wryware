@@ -92,6 +92,8 @@ export class Trie<Data> {
   }
 
   public pruneArray<T extends IArguments | any[]>(array: T): Trie<Data> | undefined {
+    if (!array.length) return;
+
     let trie: Trie<Data> | undefined;
 
     if (array.length) {
