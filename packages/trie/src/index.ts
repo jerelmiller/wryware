@@ -23,7 +23,7 @@ export class Trie<Data> {
     private makeData: (array: any[]) => Data = defaultMakeData,
   ) {}
 
-  public isEmpty() {
+  public isEmpty(): boolean {
     return (
       !hasOwnProperty.call(this, "data") &&
       !this.weak &&
