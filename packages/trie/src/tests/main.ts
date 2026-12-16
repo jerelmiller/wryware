@@ -190,6 +190,16 @@ describe("Trie", function () {
       assert.equal(pathExistsInTrie(trie, 1, 2), false);
     });
 
+    it("will not remove parents that hold falsy data", () => {
+      const trie = new Trie<number>(true, () => 0);
+
+      trie.lookup(1);
+      trie.lookup(1, 2);
+
+      assert.equal(trie.remove(1, 2), 0);
+      assert.strictEqual(trie.peek(1), 0);
+    });
+
     it("will remove subtrees at specific paths", () => {
       const trie = new Trie(true, (args) => args);
 
