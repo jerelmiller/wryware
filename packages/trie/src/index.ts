@@ -100,18 +100,18 @@ export class Trie<Data> {
 
     if (!child) return;
 
-    if (!rest.length) {
-      map.delete(head);
-      return child;
+    if (rest.length) {
+      const pruned = child.pruneArray(rest);
+
+      if (child.isEmpty()) {
+        map.delete(head);
+      }
+
+      return pruned;
     }
 
-    const pruned = child.pruneArray(rest);
-
-    if (child.isEmpty()) {
-      map.delete(head);
-    }
-
-    return pruned;
+    map.delete(head);
+    return child;
   }
 
   private getChildTrie(key: any) {
